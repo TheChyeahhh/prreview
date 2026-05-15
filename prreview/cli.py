@@ -119,7 +119,9 @@ def main(pr_ref: str, backend: str | None, comment: bool) -> None:
 
     # Optionally post as GitHub comment
     if comment:
-        comment_body = f"## prreview — AI Code Review\n\n{result}"
+        # Sanitize: strip null bytes and limit length to avoid shell surprises
+        safe_result = result.replace("\x00", "").strip()[:8000]
+        comment_body = f"## prreview — AI Code Review\n\n{safe_result}"
         cmd = ["gh", "pr", "comment", number, "--body", comment_body]
         if repo:
             cmd += ["--repo", repo]

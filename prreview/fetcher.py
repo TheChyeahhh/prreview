@@ -11,16 +11,26 @@ _NUM_RE = re.compile(r"^\d+$")
 MAX_DIFF_CHARS = 20_000
 
 
+def _validate_number(num: str) -> None:
+    if not num.isdigit() or not (1 <= int(num) <= 999_999):
+        raise ValueError(f"Invalid PR number: {num!r}")
+
+
 def parse_input(raw: str) -> tuple[str | None, str]:
     """Return (repo_or_None, pr_number). repo is None if using local context."""
     raw = raw.strip()
     m = _URL_RE.search(raw)
     if m:
-        return m.group(1), m.group(2)
+        repo, num = m.group(1), m.group(2)
+        _validate_number(num)
+        return repo, num
     m = _SHORT_RE.match(raw)
     if m:
-        return m.group(1), m.group(2)
+        repo, num = m.group(1), m.group(2)
+        _validate_number(num)
+        return repo, num
     if _NUM_RE.match(raw):
+        _validate_number(raw)
         return None, raw
     raise ValueError(
         f"Cannot parse PR reference: {raw!r}\n"
